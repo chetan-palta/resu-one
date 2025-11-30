@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   // Keep DATABASE_URL as the single source of truth for connector/credentials
   url      = env("DATABASE_URL")
 }

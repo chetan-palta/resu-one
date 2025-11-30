@@ -30,7 +30,7 @@ export function ModernTemplate({ data }: ModernTemplateProps) {
       )}
 
       {/* Experience */}
-      {data.experience.length > 0 && (
+      {data.experience && data.experience.length > 0 && (
         <section className="mb-8">
           <h2 className="text-lg font-bold mb-4 text-gray-900 border-l-4 border-gray-800 pl-3 tracking-wide">
             EXPERIENCE
@@ -71,7 +71,15 @@ export function ModernTemplate({ data }: ModernTemplateProps) {
                 </span>
               </div>
               <p className="text-base text-gray-900">{edu.institution}</p>
-              {edu.gpa && <p className="text-base text-gray-800 mt-0.5">GPA: {edu.gpa}</p>}
+              {edu.scoreValue && (
+                <p className="text-base text-gray-800 mt-0.5">
+                  {edu.showAs === "Percentage" && edu.scoreScale ? (
+                    <span>{((parseFloat(edu.scoreValue) / parseFloat(edu.scoreScale)) * 100).toFixed(2)}%</span>
+                  ) : (
+                    <span>{edu.scoreType} {edu.scoreValue}{edu.scoreScale ? `/${edu.scoreScale}` : ''}</span>
+                  )}
+                </p>
+              )}
             </div>
           ))}
         </section>

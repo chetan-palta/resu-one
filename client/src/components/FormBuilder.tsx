@@ -756,16 +756,42 @@ export function FormBuilder({ data, onChange }: FormBuilderProps) {
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
                 <div className="space-y-4 pr-10">
-                  <div>
-                    <Label>Project Name *</Label>
-                    <Input
-                      value={project.name}
-                      onChange={(e) =>
-                        updateProject(project.id, "name", e.target.value)
-                      }
-                      placeholder="E-commerce Platform"
-                      data-testid={`input-project-name-${index}`}
-                    />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Project Name *</Label>
+                      <Input
+                        value={project.name}
+                        onChange={(e) =>
+                          updateProject(project.id, "name", e.target.value)
+                        }
+                        placeholder="E-commerce Platform"
+                        data-testid={`input-project-name-${index}`}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>Link Label</Label>
+                        <Input
+                          value={project.linkLabel || ""}
+                          onChange={(e) =>
+                            updateProject(project.id, "linkLabel", e.target.value)
+                          }
+                          placeholder="Repo / Live"
+                          data-testid={`input-project-link-label-${index}`}
+                        />
+                      </div>
+                      <div>
+                        <Label>Link URL</Label>
+                        <Input
+                          value={project.link || ""}
+                          onChange={(e) =>
+                            updateProject(project.id, "link", e.target.value)
+                          }
+                          placeholder="https://..."
+                          data-testid={`input-project-link-${index}`}
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <Label>Description *</Label>
@@ -793,30 +819,6 @@ export function FormBuilder({ data, onChange }: FormBuilderProps) {
                       placeholder="React, Node.js, PostgreSQL"
                       data-testid={`input-project-tech-${index}`}
                     />
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="col-span-2">
-                      <Label>Link</Label>
-                      <Input
-                        value={project.link || ""}
-                        onChange={(e) =>
-                          updateProject(project.id, "link", e.target.value)
-                        }
-                        placeholder="https://github.com/username/project"
-                        data-testid={`input-project-link-${index}`}
-                      />
-                    </div>
-                    <div>
-                      <Label>Link Label</Label>
-                      <Input
-                        value={project.linkLabel || ""}
-                        onChange={(e) =>
-                          updateProject(project.id, "linkLabel", e.target.value)
-                        }
-                        placeholder="Repo / Live"
-                        data-testid={`input-project-link-label-${index}`}
-                      />
-                    </div>
                   </div>
                 </div>
               </Card>

@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { hashPassword, comparePassword, generateAccessToken, generateRefreshToken, verifyRefreshToken } from "./auth";
 import { authMiddleware, type AuthRequest } from "./middleware";
 import { insertUserSchema, insertResumeSchema, resumeDataSchema } from "@shared/schema";
+import { isValidTemplate, VALID_TEMPLATES } from "./templates";
 import { z } from "zod";
 import puppeteer from "puppeteer";
 import { Document, Packer, Paragraph, TextRun } from "docx";
@@ -164,6 +165,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Auth Stub
+  app.post("/api/auth/google", async (req, res) => {
+    try {
+      const { idToken } = req.body;
+      if (!idToken) {
+        return res.status(400).json({ error: "idToken is required" });
+      }
+
+      // STUB: Treat any token as valid for now.
+      // In production, verify with firebase-admin:
+      // const decodedToken = await admin.auth().verifyIdToken(idToken);
+      // const email = decodedToken.email;
+
+      const email = "google_user@example.com"; // Mock email
+      const name = "Google User"; // Mock name
+
+      let user = await storage.getUserByEmail(email);
+      if (!user) {
+        // Create new user if not exists
+        // Password is not used for Google auth, but schema requires it.
+        // Generate a random strong password or handle this case in schema.
+        const randomPassword = Math.random().toString(36).slice(-8);
+        const hashedPassword = await hashPassword(randomPassword);
+        user = await storage.createUser({
+          name,
+          email,
+          password: hashedPassword,
+        });
+      }
+
+      const accessToken = generateAccessToken(user);
+      const refreshToken = generateRefreshToken(user);
+      const refreshTokenExpiry = new Date();
+      refreshTokenExpiry.setDate(refreshTokenExpiry.getDate() + 7);
+      await storage.storeRefreshToken(user.id, refreshToken, refreshTokenExpiry);
+
+      return res.status(200).json({
+        user: { id: user.id, name: user.name, email: user.email },
+        accessToken,
+        refreshToken
+      });
+
+    } catch (error) {
+      console.error("Google auth error:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.get("/api/resumes", authMiddleware, async (req: AuthRequest, res) => {
     try {
       const resumes = await storage.getAllResumesByUserId(req.userId!);
@@ -192,7 +241,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const createResumeSchema = z.object({
         title: z.string().min(1),
         data: resumeDataSchema,
-        template: z.enum(["classic", "modern"]).default("classic"),
+        template: z.string().default("classic"),
       });
 
       const validated = createResumeSchema.parse(req.body);
@@ -201,9 +250,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: req.userId!,
         title: validated.title,
         // storage expects `data` as string for SQLite; stringify here so types align
-        data: validated.data,
+        data: validated.data as any,
         template: validated.template,
       });
+
+      if (!isValidTemplate(validated.template)) {
+        return res.status(400).json({
+          error: `Invalid template '${validated.template}'. Allowed templates: ${VALID_TEMPLATES.join(", ")}`
+        });
+      }
 
       return res.status(201).json(resume);
     } catch (error) {
@@ -226,13 +281,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updateResumeSchema = z.object({
         title: z.string().min(1).optional(),
         data: resumeDataSchema.optional(),
-        template: z.enum(["classic", "modern"]).optional(),
+        template: z.string().optional(),
       });
 
       const validated = updateResumeSchema.parse(req.body);
       // ensure `data` is stringified for storage when provided
       const toUpdate: any = { ...validated };
       if (toUpdate.data) toUpdate.data = validated.data;
+
+      if (validated.template && !isValidTemplate(validated.template)) {
+        return res.status(400).json({
+          error: `Invalid template '${validated.template}'. Allowed templates: ${VALID_TEMPLATES.join(", ")}`
+        });
+      }
+
       const updatedResume = await storage.updateResume(req.params.id, toUpdate);
 
       return res.status(200).json(updatedResume);
@@ -259,6 +321,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+  });
+
   app.post("/api/resumes/:id/export", exportLimiter, authMiddleware, async (req: AuthRequest, res) => {
     try {
       const resume = await storage.getResumeById(req.params.id);
@@ -270,36 +336,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { format, template, font } = z.object({
         format: z.enum(["pdf", "docx"]),
         template: z.string().optional(),
-        font: z.string().optional()
+        font: z.string().optional(),
+        // Allow passing resume data directly for temporary exports
+        resumeData: resumeDataSchema.optional(),
       }).parse(req.body);
+
+      // If resumeData is provided in body, use it (temporary export)
+      // Otherwise use the data from the DB resume
+      // Note: req.body.resumeData needs to be cast/handled carefully
+      const dataToExport = req.body.resumeData || resume.data;
+      const titleToExport = resume.title; // Or allow title override if needed
 
       if (format === "pdf") {
         // Launch puppeteer
         const browser = await puppeteer.launch({
           headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox']
+          args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
         });
         const page = await browser.newPage();
 
-        // We need to render the resume. Ideally we'd use the same React components.
-        // For MVP, we can navigate to the preview page if we can authenticate,
-        // or we can construct a simple HTML representation here.
-        // Since we can't easily share React components with Node without SSR setup,
-        // we will use a trick: we'll inject the data into a template string that mimics the React template.
-        // OR, we can use the client to generate the HTML and send it? No, security.
-        // Let's try to navigate to the client-side preview URL.
-        // Assuming the client is running on localhost:5173 (Vite dev) or served statically.
-        // But we need to pass the data.
-        // Let's construct a minimal HTML page with the data injected.
-
-        const resumeData = resume.data as any;
+        const resumeData = dataToExport as any;
 
         const htmlContent = `
           <!DOCTYPE html>
           <html>
             <head>
               <meta charset="UTF-8">
-              <title>${resume.title}</title>
+              <title>${titleToExport}</title>
               <script src="https://cdn.tailwindcss.com"></script>
               <style>
                 @page { margin: 0; size: A4; }
@@ -380,13 +443,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await browser.close();
 
         res.setHeader("Content-Type", "application/pdf");
-        res.setHeader("Content-Disposition", `attachment; filename="Resume_${resume.title.replace(/\s+/g, '_')}.pdf"`);
+        res.setHeader("Content-Disposition", `attachment; filename="Resume_${titleToExport.replace(/\s+/g, '_')}.pdf"`);
         return res.send(pdfBuffer);
 
       } else {
         // DOCX generation using docx library
-        // This is a simplified version. In a real app, we'd map all fields.
-        const resumeData = resume.data as any;
+        const resumeData = dataToExport as any;
         const doc = new Document({
           sections: [{
             properties: {},
@@ -413,9 +475,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }],
         });
 
-        const buffer = await Packer.toBuffer(doc);
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-        res.setHeader("Content-Disposition", `attachment; filename="Resume_${resume.title.replace(/\s+/g, '_')}.docx"`);
+        res.setHeader("Content-Disposition", `attachment; filename="Resume_${titleToExport.replace(/\s+/g, '_')}.docx"`);
+
+        // Stream the document
+        const buffer = await Packer.toBuffer(doc);
         return res.send(buffer);
       }
     } catch (error) {
@@ -423,7 +487,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });
       }
-      return res.status(500).json({ error: "Internal server error" });
+      return res.status(500).json({ error: "Internal server error", details: (error as Error).message });
     }
   });
 

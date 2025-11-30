@@ -67,7 +67,15 @@ export function ATSSimpleTemplate({ data }: ATSSimpleTemplateProps) {
                                 </span>
                             </div>
                             <p className="text-sm">{edu.degree} in {edu.field}</p>
-                            {edu.gpa && <p className="text-sm mt-0.5">GPA: {edu.gpa}</p>}
+                            {edu.scoreValue && (
+                                <p className="text-sm mt-0.5">
+                                    {edu.showAs === "Percentage" && edu.scoreScale ? (
+                                        <span>{((parseFloat(edu.scoreValue) / parseFloat(edu.scoreScale)) * 100).toFixed(2)}%</span>
+                                    ) : (
+                                        <span>{edu.scoreType} {edu.scoreValue}{edu.scoreScale ? `/${edu.scoreScale}` : ''}</span>
+                                    )}
+                                </p>
+                            )}
                         </div>
                     ))}
                 </section>

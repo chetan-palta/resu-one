@@ -28,7 +28,7 @@ export function ClassicTemplate({ data }: ClassicTemplateProps) {
       )}
 
       {/* Experience */}
-      {data.experience.length > 0 && (
+      {data.experience && data.experience.length > 0 && (
         <section className="mb-8">
           <h2 className="text-xl font-bold mb-4 uppercase tracking-wide">Experience</h2>
           {data.experience.map((exp) => (
@@ -65,7 +65,15 @@ export function ClassicTemplate({ data }: ClassicTemplateProps) {
                 </span>
               </div>
               <p className="text-base">{edu.institution}</p>
-              {edu.gpa && <p className="text-base mt-0.5">GPA: {edu.gpa}</p>}
+              {edu.scoreValue && (
+                <p className="text-base mt-0.5">
+                  {edu.showAs === "Percentage" && edu.scoreScale ? (
+                    <span>{((parseFloat(edu.scoreValue) / parseFloat(edu.scoreScale)) * 100).toFixed(2)}%</span>
+                  ) : (
+                    <span>{edu.scoreType} {edu.scoreValue}{edu.scoreScale ? `/${edu.scoreScale}` : ''}</span>
+                  )}
+                </p>
+              )}
             </div>
           ))}
         </section>

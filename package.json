@@ -9,7 +9,9 @@
     "start": "cross-env NODE_ENV=production node dist/index.js",
     "check": "tsc",
     "prisma": "prisma",
-    "verify-export": "tsx scripts/verify_export.ts"
+    "verify-export": "tsx scripts/verify_export.ts",
+    "setup:sqlite": "prisma db push --schema=prisma/schema.prisma && prisma generate --schema=prisma/schema.prisma",
+    "dev:sqlite": "cross-env DATABASE_URL=\"file:./dev.db\" npm run dev"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

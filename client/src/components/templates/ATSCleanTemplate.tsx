@@ -69,7 +69,15 @@ export function ATSCleanTemplate({ data }: ATSCleanTemplateProps) {
                                 </div>
                                 <div className="text-sm text-slate-800">
                                     {edu.degree} in {edu.field}
-                                    {edu.gpa && <span className="text-slate-600 ml-2">(GPA: {edu.gpa})</span>}
+                                    {edu.scoreValue && (
+                                        <span className="text-slate-600 ml-2">
+                                            {edu.showAs === "Percentage" && edu.scoreScale ? (
+                                                <span>({((parseFloat(edu.scoreValue) / parseFloat(edu.scoreScale)) * 100).toFixed(2)}%)</span>
+                                            ) : (
+                                                <span>({edu.scoreType} {edu.scoreValue}{edu.scoreScale ? `/${edu.scoreScale}` : ''})</span>
+                                            )}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         ))}

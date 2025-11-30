@@ -1,0 +1,149 @@
+{
+    "frontend": [
+        "React",
+        "Vue.js",
+        "Angular",
+        "TypeScript",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Redux",
+        "Next.js"
+    ],
+    "backend": [
+        "Node.js",
+        "Express",
+        "NestJS",
+        "Python",
+        "Django",
+        "Java",
+        "Spring Boot",
+        "Go",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis"
+    ],
+    "data": [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "SQL",
+        "Tableau",
+        "PowerBI",
+        "Spark",
+        "Hadoop",
+        "Airflow"
+    ],
+    "ml": [
+        "TensorFlow",
+        "PyTorch",
+        "Scikit-learn",
+        "Keras",
+        "OpenCV",
+        "NLP",
+        "Computer Vision"
+    ],
+    "devops": [
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "Azure",
+        "CI/CD",
+        "Jenkins",
+        "Terraform",
+        "Ansible",
+        "Linux"
+    ],
+    "react": [
+        "Redux",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Vite",
+        "React Query",
+        "Zustand"
+    ],
+    "javascript": [
+        "TypeScript",
+        "Node.js",
+        "React",
+        "Vue.js",
+        "ES6+",
+        "Jest"
+    ],
+    "typescript": [
+        "React",
+        "Angular",
+        "Node.js",
+        "NestJS",
+        "Zod"
+    ],
+    "node": [
+        "Express",
+        "MongoDB",
+        "PostgreSQL",
+        "NestJS",
+        "Docker",
+        "Redis"
+    ],
+    "python": [
+        "Django",
+        "Flask",
+        "FastAPI",
+        "Pandas",
+        "NumPy",
+        "Machine Learning"
+    ],
+    "java": [
+        "Spring Boot",
+        "Hibernate",
+        "Microservices",
+        "Kotlin",
+        "Maven"
+    ],
+    "html": [
+        "CSS",
+        "JavaScript",
+        "Responsive Design",
+        "Accessibility",
+        "SEO"
+    ],
+    "css": [
+        "Sass",
+        "Tailwind CSS",
+        "Bootstrap",
+        "Flexbox",
+        "Grid",
+        "Styled Components"
+    ],
+    "sql": [
+        "PostgreSQL",
+        "MySQL",
+        "Database Design",
+        "ORM",
+        "Prisma"
+    ],
+    "git": [
+        "GitHub",
+        "GitLab",
+        "CI/CD",
+        "Version Control"
+    ],
+    "aws": [
+        "Docker",
+        "Kubernetes",
+        "Cloud Computing",
+        "Serverless",
+        "Lambda",
+        "EC2",
+        "S3"
+    ],
+    "docker": [
+        "Kubernetes",
+        "CI/CD",
+        "DevOps",
+        "AWS",
+        "Compose"
+    ]
+}

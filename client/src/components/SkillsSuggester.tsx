@@ -3,21 +3,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
-// Local map of related skills
-const SKILL_MAP: Record<string, string[]> = {
-    react: ["Redux", "Next.js", "TypeScript", "Tailwind CSS", "Vite", "React Query"],
-    javascript: ["TypeScript", "Node.js", "React", "Vue.js", "ES6+"],
-    typescript: ["React", "Angular", "Node.js", "NestJS"],
-    node: ["Express", "MongoDB", "PostgreSQL", "NestJS", "Docker"],
-    python: ["Django", "Flask", "FastAPI", "Pandas", "NumPy", "Machine Learning"],
-    java: ["Spring Boot", "Hibernate", "Microservices", "Kotlin"],
-    html: ["CSS", "JavaScript", "Responsive Design", "Accessibility"],
-    css: ["Sass", "Tailwind CSS", "Bootstrap", "Flexbox", "Grid"],
-    sql: ["PostgreSQL", "MySQL", "Database Design", "ORM"],
-    git: ["GitHub", "GitLab", "CI/CD", "Version Control"],
-    aws: ["Docker", "Kubernetes", "Cloud Computing", "Serverless"],
-    docker: ["Kubernetes", "CI/CD", "DevOps", "AWS"],
-};
+import keywordMap from "@/data/keywordMap.json";
+
+const SKILL_MAP: Record<string, string[]> = keywordMap;
 
 interface SkillsSuggesterProps {
     currentSkills: string[];

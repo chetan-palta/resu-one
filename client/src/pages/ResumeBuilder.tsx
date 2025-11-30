@@ -81,7 +81,7 @@ export default function ResumeBuilder() {
     return () => clearTimeout(timeoutId);
   }, [resumeTitle, resumeData, template, font]);
 
-  const handleSave = async () => {
+  const handleSave = async (redirect = true) => {
     setIsSaving(true);
 
     // Basic validation
@@ -93,7 +93,7 @@ export default function ResumeBuilder() {
         variant: "destructive",
       });
       setIsSaving(false);
-      return;
+      return null;
     }
 
     // Score validation
@@ -108,7 +108,7 @@ export default function ResumeBuilder() {
             variant: "destructive",
           });
           setIsSaving(false);
-          return;
+          return null;
         }
       } else if (edu.scoreType === "Percentage") {
         const val = parseFloat(edu.scoreValue || "0");
@@ -119,7 +119,7 @@ export default function ResumeBuilder() {
             variant: "destructive",
           });
           setIsSaving(false);
-          return;
+          return null;
         }
       }
     }
@@ -163,9 +163,11 @@ export default function ResumeBuilder() {
       });
 
       // Redirect to dashboard or update URL if new
-      if (isNewResume) {
+      if (isNewResume && redirect) {
         setLocation("/dashboard");
       }
+
+      return savedResume;
     } catch (error: any) {
       let errorMessage = "Failed to save resume. Please try again.";
 
@@ -191,6 +193,7 @@ export default function ResumeBuilder() {
         description: errorMessage,
         variant: "destructive",
       });
+      return null;
     } finally {
       setIsSaving(false);
     }
@@ -198,16 +201,21 @@ export default function ResumeBuilder() {
 
   const handleExport = async (format: "pdf" | "docx") => {
     try {
+      let exportId = params?.id;
+
       if (isNewResume) {
         toast({
-          title: "Save first",
-          description: "Please save your resume before exporting.",
-          variant: "destructive",
+          title: "Saving first...",
+          description: "Saving your resume before export.",
         });
-        return;
+        const saved = await handleSave(false); // Don't redirect
+        if (!saved || !saved.id) return;
+        exportId = saved.id;
+        // Update URL without reloading to reflect the new ID
+        window.history.replaceState(null, "", `/builder/${saved.id}`);
       }
 
-      const response = await authenticatedFetch(`/api/resumes/${params?.id}/export`, {
+      const response = await authenticatedFetch(`/api/resumes/${exportId}/export`, {
         method: "POST",
         body: JSON.stringify({ format, template, font }),
       });
